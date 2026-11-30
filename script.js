@@ -43,7 +43,7 @@ const animateOnScroll = new IntersectionObserver((entries) => {
 }, observerOptions);
 
 // Add animation classes to elements
-document.querySelectorAll('.section-header, .section-line, .about-container, .about-headline, .about-right, .about-photos, .projects-title, .project-card, .cv-container, .cv-left, .cv-right, .contact-container, .contact-title, .contact-text, .contact-email, .contact-links').forEach(el => {
+document.querySelectorAll('.section-header, .section-line, .about-container, .about-headline, .about-right, .about-photos, .projects-category, .project-item, .tech-marquee-container, .tech-cards, .tech-card, .cv-simple, .contact-container, .contact-title, .contact-text, .contact-email, .contact-links').forEach(el => {
     el.classList.add('animate-on-scroll');
     animateOnScroll.observe(el);
 });
@@ -159,6 +159,122 @@ window.addEventListener('scroll', () => {
     if (photoPlaceholder) {
         photoPlaceholder.style.transform = `translateY(${scrolled * -0.05}px)`;
     }
+});
+
+// ===== Lightbox =====
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+let currentLightboxImages = [];
+let currentLightboxIndex = 0;
+
+document.querySelectorAll('.lightbox-trigger').forEach(img => {
+    img.addEventListener('click', (e) => {
+        const carousel = e.target.closest('.project-carousel');
+        if (carousel) {
+            currentLightboxImages = Array.from(carousel.querySelectorAll('.lightbox-trigger')).map(img => img.src);
+            currentLightboxIndex = currentLightboxImages.indexOf(e.target.src);
+        } else {
+            currentLightboxImages = [e.target.src];
+            currentLightboxIndex = 0;
+        }
+        lightboxImg.src = currentLightboxImages[currentLightboxIndex];
+        lightbox.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        cursor.style.display = 'none';
+    });
+});
+
+document.querySelector('.lightbox-close').addEventListener('click', () => {
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+    cursor.style.display = 'block';
+});
+
+document.querySelector('.lightbox-prev').addEventListener('click', () => {
+    currentLightboxIndex = (currentLightboxIndex - 1 + currentLightboxImages.length) % currentLightboxImages.length;
+    lightboxImg.src = currentLightboxImages[currentLightboxIndex];
+});
+
+document.querySelector('.lightbox-next').addEventListener('click', () => {
+    currentLightboxIndex = (currentLightboxIndex + 1) % currentLightboxImages.length;
+    lightboxImg.src = currentLightboxImages[currentLightboxIndex];
+});
+
+lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = '';
+        cursor.style.display = 'block';
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('active')) return;
+    if (e.key === 'Escape') {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = '';
+        cursor.style.display = 'block';
+    } else if (e.key === 'ArrowLeft') {
+        currentLightboxIndex = (currentLightboxIndex - 1 + currentLightboxImages.length) % currentLightboxImages.length;
+        lightboxImg.src = currentLightboxImages[currentLightboxIndex];
+    } else if (e.key === 'ArrowRight') {
+        currentLightboxIndex = (currentLightboxIndex + 1) % currentLightboxImages.length;
+        lightboxImg.src = currentLightboxImages[currentLightboxIndex];
+    }
+});
+
+// ===== Project Tabs =====
+document.querySelectorAll('.project-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        // Update active tab
+        document.querySelectorAll('.project-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        // Show corresponding panel
+        const tabName = tab.dataset.tab;
+        document.querySelectorAll('.projects-panel').forEach(panel => panel.classList.remove('active'));
+        document.getElementById(`${tabName}-panel`).classList.add('active');
+    });
+});
+
+// ===== Project Carousel =====
+document.querySelectorAll('.project-carousel').forEach(carousel => {
+    const slides = carousel.querySelectorAll('.carousel-slide');
+    const dots = carousel.querySelectorAll('.dot');
+    const prevBtn = carousel.querySelector('.carousel-prev');
+    const nextBtn = carousel.querySelector('.carousel-next');
+
+    if (slides.length <= 1) return;
+
+    let currentIndex = 0;
+
+    function showSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === index);
+        });
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+        });
+        currentIndex = index;
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            const newIndex = (currentIndex - 1 + slides.length) % slides.length;
+            showSlide(newIndex);
+        });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            const newIndex = (currentIndex + 1) % slides.length;
+            showSlide(newIndex);
+        });
+    }
+
+    dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => showSlide(i));
+    });
 });
 
 // ===== Add hover sound effect class (for future use) =====
