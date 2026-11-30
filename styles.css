@@ -1049,7 +1049,7 @@ ul {
 
 .hobby-video {
     width: 80%;
-    max-height: 280px;
+    height: 320px;
     border: 2px solid var(--accent);
     background: var(--ink);
 }
